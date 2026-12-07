@@ -12,7 +12,7 @@ import {
   NavbarLogo,
   MobileNavHeader,
 } from '@/components/ui/resizable-navbar';
-import { IconSearch, IconX, IconUser, IconLogout, IconList, IconMovie, IconDeviceTv } from '@tabler/icons-react';
+import { IconSearch, IconX, IconUser, IconLogout, IconList, IconMovie, IconDeviceTv, IconCategory } from '@tabler/icons-react';
 import { getImageUrl } from '@/lib/tmdb';
 import {
   getSearchHistory,
@@ -24,6 +24,7 @@ import { useAuth } from '@/contexts/AuthContext';
 const navItems = [
   { name: 'Movies', link: '/' },
   { name: 'TV Shows', link: '/tv' },
+  { name: 'Categories', link: '/categories' },
   { name: 'My List', link: '/my-list'}
 ];
 
@@ -51,6 +52,7 @@ export function Header() {
   const router = useRouter();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const mobileSearchRef = useRef<HTMLDivElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
   const mobileUserRef = useRef<HTMLDivElement>(null);
   const mobileUserDropdownRef = useRef<HTMLDivElement>(null);
@@ -89,6 +91,9 @@ export function Header() {
     if (href === '/tv') {
       return pathname === '/tv' || pathname.startsWith('/tv/') || pathname.startsWith('/network');
     }
+    if (href === '/categories') {
+      return pathname.startsWith('/categories');
+    }
     return pathname === href || pathname.startsWith(href + '/');
   };
 
@@ -107,10 +112,16 @@ export function Header() {
   // Handle click outside to close search
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
-        setIsSearchOpen(false);
-        setShowDropdown(false);
+      const target = e.target as HTMLElement;
+      if (
+        searchContainerRef.current?.contains(target) ||
+        mobileSearchRef.current?.contains(target) ||
+        target.closest('[data-search-toggle]')
+      ) {
+        return;
       }
+      setIsSearchOpen(false);
+      setShowDropdown(false);
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -491,6 +502,14 @@ export function Header() {
               <IconDeviceTv className="w-5 h-5" />
             </Link>
             <Link
+              href="/categories"
+              className={`flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
+                isActive('/categories') ? 'bg-primary/20 text-primary' : 'bg-white/10 hover:bg-white/20 text-white/70 hover:text-white'
+              }`}
+            >
+              <IconCategory className="w-5 h-5" />
+            </Link>
+            <Link
               href="/my-list"
               className={`flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
                 isActive('/my-list') ? 'bg-primary/20 text-primary' : 'bg-white/10 hover:bg-white/20 text-white/70 hover:text-white'
@@ -500,6 +519,7 @@ export function Header() {
             </Link>
             {/* Search Button */}
             <motion.button
+              data-search-toggle
               onClick={() => setIsSearchOpen(!isSearchOpen)}
               className="flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
               whileTap={{ scale: 0.95 }}
@@ -584,6 +604,7 @@ export function Header() {
         <AnimatePresence>
           {isSearchOpen && (
             <motion.div
+              ref={mobileSearchRef}
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
