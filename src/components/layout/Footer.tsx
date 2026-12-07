@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { IconBrandGithub, IconHeart } from '@tabler/icons-react';
-import { site_name } from '../../../config.js';
+import { site_name, site_brand } from '../../../config.js';
 import { DownloadButton } from './DownloadButton';
 
 export function Footer() {
@@ -21,8 +20,8 @@ export function Footer() {
                   className="h-14 w-auto object-contain"
                 />
               </Link>
-              <p className="text-white/40 text-sm text-center md:text-left max-w-xs">
-                Your destination for discovering movies and TV shows.
+              <p className="text-white/40 text-sm text-center md:text-left max-w-sm">
+                Stream and discover the latest movies, popular TV shows, and trending web series online on {site_brand}.
               </p>
             </div>
 
@@ -38,8 +37,8 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Bottom - Powered by TMDB */}
-          <div className="flex items-center justify-center mt-8 pt-6 border-t border-white/5">
+          {/* Bottom - Powered by TMDB & Disclaimer */}
+          <div className="flex flex-col items-center justify-center gap-3 pt-6 border-t border-white/5 text-center">
             <div className="flex items-center gap-3 text-white/30 text-xs">
               <span>Powered by</span>
               <a
@@ -49,11 +48,11 @@ export function Footer() {
                 className="text-white/50 hover:text-white transition-colors"
               >
                 <img
-                    src='/tmdb.svg'
-                    alt="The Movie Database"
-                    className="h-3 md:h-4 w-auto"
-                    draggable={false}
-                  />
+                  src="/tmdb.svg"
+                  alt="The Movie Database"
+                  className="h-3 md:h-4 w-auto"
+                  draggable={false}
+                />
               </a>
             </div>
             <p className="text-white/30 text-[11px] sm:text-xs leading-relaxed max-w-2xl">
