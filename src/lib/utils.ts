@@ -180,3 +180,7 @@ export function isContentReleased(params: {
 
   return true;
 }
+
+export { getMediaBadge, hasRecentEpisode, recordEpisodeAddition } from './episodeTracker';
+export { hasRecentOTTRelease, recordOTTRelease, extractOfficialOTTDate } from './ottTracker';
+export type { MediaBadgeType } from './episodeTracker';
