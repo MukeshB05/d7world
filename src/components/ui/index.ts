@@ -24,3 +24,4 @@ export * from './WatchProvidersSection';
 export * from './CategoryCard';
 export * from './CategoryRow';
 export * from './CategoryGrid';
+export * from './NewBadge';
