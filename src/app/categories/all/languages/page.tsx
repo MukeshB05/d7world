@@ -35,3 +35,5 @@ export default async function AllLanguagesPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';
