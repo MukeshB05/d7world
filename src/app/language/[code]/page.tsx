@@ -117,3 +117,5 @@ export default async function LanguagePage({ params }: LanguagePageProps) {
     </div>
   );
 }
+
+export const runtime = 'edge';
