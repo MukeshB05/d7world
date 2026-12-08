@@ -50,6 +50,7 @@ export default async function TVShowPage({ params }: TVShowPageProps) {
     if (error && typeof error === 'object' && 'digest' in error) throw error;
     notFound();
   }
+  if (!show) notFound();
 
   return (
     <div className="min-h-screen bg-black">
