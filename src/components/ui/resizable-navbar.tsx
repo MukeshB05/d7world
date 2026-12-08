@@ -224,15 +224,16 @@ export const MobileNavMenu = ({
 
 interface NavbarLogoProps {
   className?: string;
+  isMobile?: boolean;
 }
 
-export const NavbarLogo = ({ className }: NavbarLogoProps) => {
+export const NavbarLogo = ({ className, isMobile = false }: NavbarLogoProps) => {
   return (
     <Link href="/" className={cn('flex items-center', className)}>
       <img
         src="/logo-wordmark.png"
         alt={site_name}
-        className="h-10 w-auto object-contain"
+        className={cn('w-auto object-contain', isMobile ? 'h-8' : 'h-10')}
         draggable={false}
       />
     </Link>
