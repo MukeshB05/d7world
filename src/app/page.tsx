@@ -13,7 +13,9 @@ import {
   ContinueWatching,
   PersonalizedRecommendations,
   ChristmasFestiveSection,
+  LanguageFeedSection,
 } from '@/components/ui';
+import { getLanguageMovies, getLanguageSeries } from '@/lib/language-feeds';
 import { SplashProvider } from '@/components/layout/SplashProvider';
 import {
   getTrending,
@@ -107,45 +109,28 @@ async function TrendingSection() {
   );
 }
 
-async function TamilMoviesSection() {
-  const movies = await discoverMovies({
-    with_original_language: 'ta',
-    sort_by: 'popularity.desc',
-    'vote_count.gte': '5',
-  });
+async function LanguageMoviesSection() {
+  const items = await getLanguageMovies('ta', 'now-playing');
   return (
-    <MediaRow
-      title="Tamil Movies"
-      items={(movies.results || [])
-        .filter((movie) => movie.poster_path)
-        .map((movie) => ({
-          ...movie,
-          media_type: 'movie' as const,
-        }))}
-      href="/language/ta"
+    <LanguageFeedSection
+      kind="movie"
+      title="Movies by Language"
+      initialLanguage="ta"
+      initialFeed="now-playing"
+      initialItems={items.map((m) => ({ ...m, media_type: 'movie' as const }))}
     />
   );
 }
 
-// Major streaming platforms (TMDB network IDs): Netflix, Prime Video, Disney+,
-// Apple TV+, Hulu, HBO Max, Paramount+, Peacock. "|" means OR in TMDB filters.
-const OTT_NETWORK_FILTER = '213|1024|2739|2552|453|3186|4330|3353';
-
-async function OTTSeriesSection() {
-  const tv = await discoverTVShows({
-    with_networks: OTT_NETWORK_FILTER,
-    sort_by: 'popularity.desc',
-  });
+async function LanguageSeriesSection() {
+  const items = await getLanguageSeries('ta', 'airing-today');
   return (
-    <MediaRow
-      title="OTT Series"
-      items={(tv.results || [])
-        .filter((show) => show.poster_path)
-        .map((show) => ({
-          ...show,
-          media_type: 'tv' as const,
-        }))}
-      href="/tv"
+    <LanguageFeedSection
+      kind="tv"
+      title="OTT Series by Language"
+      initialLanguage="ta"
+      initialFeed="airing-today"
+      initialItems={items.map((s) => ({ ...s, media_type: 'tv' as const }))}
     />
   );
 }
@@ -420,9 +405,9 @@ export default function HomePage() {
             <TrendingSection />
           </Suspense>
 
-          {/* Tamil Language Movies */}
+          {/* Movies by language: Tamil, Malayalam, Telugu, Kannada, Hindi */}
           <Suspense fallback={<MediaRowSkeleton />}>
-            <TamilMoviesSection />
+            <LanguageMoviesSection />
           </Suspense>
 
           {/* 2. Popular Movies */}
@@ -445,9 +430,9 @@ export default function HomePage() {
             <PopularTVShowsSection />
           </Suspense>
 
-          {/* OTT Series (Netflix, Prime Video, Disney+, Apple TV+ ...) */}
+          {/* Series by language: Airing Today, On TV, Upcoming, Popular */}
           <Suspense fallback={<MediaRowSkeleton />}>
-            <OTTSeriesSection />
+            <LanguageSeriesSection />
           </Suspense>
 
           {/* 6. Top 10 TV Shows Today */}
