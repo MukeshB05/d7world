@@ -5,38 +5,37 @@ import { usePathname } from 'next/navigation';
 
 const SPLASH_DURATION = 6000;
 
-
+// Children are always rendered (so server-rendered content is kept for SEO and
+// first paint); the intro plays as a full-screen overlay on top of them.
 export function SplashProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [showSplash, setShowSplash] = useState(false);
   const [isFading, setIsFading] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
-  // Handle mount and determine if splash should show
   useEffect(() => {
-    setMounted(true);
-
     try {
       if (pathname === '/' && !sessionStorage.getItem('introPlayed')) {
         setShowSplash(true);
       }
-    } catch (e) {}
+    } catch {
+      /* storage unavailable */
+    }
+    // Only decide once, on first mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Handle splash timing
   useEffect(() => {
     if (!showSplash) return;
 
-    const fadeTimer = setTimeout(() => {
-      setIsFading(true);
-    }, SPLASH_DURATION - 1000);
-
+    const fadeTimer = setTimeout(() => setIsFading(true), SPLASH_DURATION - 1000);
     const hideTimer = setTimeout(() => {
       setShowSplash(false);
       setIsFading(false);
       try {
         sessionStorage.setItem('introPlayed', 'true');
-      } catch (e) {}
+      } catch {
+        /* ignore */
+      }
     }, SPLASH_DURATION);
 
     return () => {
@@ -44,9 +43,6 @@ export function SplashProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(hideTimer);
     };
   }, [showSplash]);
-
-  // Don't render anything until mounted
-  if (!mounted) return null;
 
   return (
     <>
@@ -75,7 +71,7 @@ export function SplashProvider({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {!showSplash && children}
+      {children}
     </>
   );
 }
