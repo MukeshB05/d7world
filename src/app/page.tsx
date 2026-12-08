@@ -107,6 +107,49 @@ async function TrendingSection() {
   );
 }
 
+async function TamilMoviesSection() {
+  const movies = await discoverMovies({
+    with_original_language: 'ta',
+    sort_by: 'popularity.desc',
+    'vote_count.gte': '5',
+  });
+  return (
+    <MediaRow
+      title="Tamil Movies"
+      items={(movies.results || [])
+        .filter((movie) => movie.poster_path)
+        .map((movie) => ({
+          ...movie,
+          media_type: 'movie' as const,
+        }))}
+      href="/language/ta"
+    />
+  );
+}
+
+// Major streaming platforms (TMDB network IDs): Netflix, Prime Video, Disney+,
+// Apple TV+, Hulu, HBO Max, Paramount+, Peacock. "|" means OR in TMDB filters.
+const OTT_NETWORK_FILTER = '213|1024|2739|2552|453|3186|4330|3353';
+
+async function OTTSeriesSection() {
+  const tv = await discoverTVShows({
+    with_networks: OTT_NETWORK_FILTER,
+    sort_by: 'popularity.desc',
+  });
+  return (
+    <MediaRow
+      title="OTT Series"
+      items={(tv.results || [])
+        .filter((show) => show.poster_path)
+        .map((show) => ({
+          ...show,
+          media_type: 'tv' as const,
+        }))}
+      href="/tv"
+    />
+  );
+}
+
 async function PopularMoviesSection() {
   const movies = await getPopularMovies();
   return (
@@ -377,6 +420,11 @@ export default function HomePage() {
             <TrendingSection />
           </Suspense>
 
+          {/* Tamil Language Movies */}
+          <Suspense fallback={<MediaRowSkeleton />}>
+            <TamilMoviesSection />
+          </Suspense>
+
           {/* 2. Popular Movies */}
           <Suspense fallback={<MediaRowSkeleton />}>
             <PopularMoviesSection />
@@ -395,6 +443,11 @@ export default function HomePage() {
           {/* 5. Popular TV Shows */}
           <Suspense fallback={<MediaRowSkeleton />}>
             <PopularTVShowsSection />
+          </Suspense>
+
+          {/* OTT Series (Netflix, Prime Video, Disney+, Apple TV+ ...) */}
+          <Suspense fallback={<MediaRowSkeleton />}>
+            <OTTSeriesSection />
           </Suspense>
 
           {/* 6. Top 10 TV Shows Today */}
