@@ -51,6 +51,7 @@ export default async function MoviePage({ params }: MoviePageProps) {
     if (error && typeof error === 'object' && 'digest' in error) throw error;
     notFound();
   }
+  if (!movie) notFound();
 
   const formatBudget = (amount: number) => {
     if (amount === 0) return null;
