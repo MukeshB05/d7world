@@ -7,6 +7,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { getImageUrl, getBackdropUrl } from '@/lib/tmdb';
 import { getTitle, getDate, formatYear, getMediaType, truncateText } from '@/lib/utils';
 import { CircularRating } from './CircularRating';
+import { NewBadge } from './NewBadge';
+import { getMediaBadge, type MediaBadgeType } from '@/lib/episodeTracker';
 import { createPortal } from 'react-dom';
 
 interface MediaCardProps {
@@ -22,6 +24,7 @@ interface MediaCardProps {
     first_air_date?: string;
     media_type?: 'movie' | 'tv';
     genre_ids?: number[];
+    last_air_date?: string;
   };
   variant?: 'poster' | 'backdrop';
   priority?: boolean;
@@ -62,6 +65,9 @@ export function MediaCard({ item, variant = 'poster', priority = false, showHove
   const [isHovered, setIsHovered] = useState(false);
   const [cardRect, setCardRect] = useState<DOMRect | null>(null);
   const [isMounted, setIsMounted] = useState(false);
+  // Computed after mount: the badge logic uses today's date and localStorage,
+  // so calculating it during render would cause a server/client mismatch.
+  const [badge, setBadge] = useState<MediaBadgeType>(null);
   const [logo, setLogo] = useState<string | null>(null);
   const [logoLoading, setLogoLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -83,6 +89,10 @@ export function MediaCard({ item, variant = 'poster', priority = false, showHove
   }).filter(Boolean) as { id: number; name: string; href: string }[] || [];
 
 
+
+  useEffect(() => {
+    setBadge(getMediaBadge(item));
+  }, [item]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -166,6 +176,11 @@ export function MediaCard({ item, variant = 'poster', priority = false, showHove
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+          {badge && (
+            <div className="absolute top-2 left-2 z-10">
+              <NewBadge variant={badge} />
+            </div>
+          )}
           <div className="absolute bottom-0 left-0 right-0 p-4">
             <h3 className="text-white font-semibold text-lg line-clamp-1">{title}</h3>
             <div className="flex items-center gap-3 mt-2">
@@ -233,6 +248,11 @@ export function MediaCard({ item, variant = 'poster', priority = false, showHove
             <div className="absolute top-2 right-2">
               <CircularRating rating={item.vote_average} size="sm" />
             </div>
+            {badge && (
+              <div className="absolute top-2 left-2 z-10">
+                <NewBadge variant={badge} />
+              </div>
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
           <div className="mt-2 space-y-0.5">
