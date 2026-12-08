@@ -2,3 +2,12 @@ name = "d7world"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = ".vercel/output/static"
+
+# IMPORTANT: when a wrangler.toml exists, Cloudflare Pages ignores plain
+# environment variables typed into the dashboard. Provide the TMDB key in ONE of
+# these ways (see DEPLOY.md):
+#   1) Secret (recommended, not stored in git):
+#        npx wrangler pages secret put TMDB_API_KEY --project-name d7world
+#   2) Or uncomment below (the key becomes visible in your repository):
+# [vars]
+# TMDB_API_KEY = "your_new_tmdb_v3_key"
