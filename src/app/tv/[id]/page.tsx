@@ -13,6 +13,7 @@ interface TVShowPageProps {
 export async function generateMetadata({ params }: TVShowPageProps): Promise<Metadata> {
   try {
     const show = await getTVShowDetails(parseInt(params.id, 10));
+    if (!show?.id) return { title: 'TV Show Not Found' };
     return {
       title: show.name,
       description: show.overview,
@@ -41,10 +42,12 @@ export default async function TVShowPage({ params }: TVShowPageProps) {
       getTVShowDetails(tvId),
       getWatchProviders('tv', tvId).catch(() => null),
     ]);
+    if (!showData?.id) notFound();
     show = showData;
     const results = providersData?.results || {};
     watchProviders = results.IN || results.US || Object.values(results)[0] || null;
-  } catch {
+  } catch (error) {
+    if (error && typeof error === 'object' && 'digest' in error) throw error;
     notFound();
   }
 
