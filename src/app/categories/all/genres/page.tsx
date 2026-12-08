@@ -35,3 +35,5 @@ export default async function AllGenresPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';
