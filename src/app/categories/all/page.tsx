@@ -30,3 +30,5 @@ export default async function AllCategoriesPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';
